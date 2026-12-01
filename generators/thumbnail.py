@@ -273,6 +273,30 @@ def clique_card(w=490, h=470):
     return img
 
 
+def flow_card(w=490, h=470):
+    """A small flow network with flow/capacity labels and a dashed minimum cut."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=30, fill="#FFFFFF")
+    P = {"s": (60, 235), "A": (190, 120), "B": (190, 350), "C": (320, 120), "D": (320, 350), "t": (440, 235)}
+    E = [("s", "A", "7/10"), ("s", "B", "8/8"), ("A", "C", "6/6"), ("B", "D", "9/9"), ("C", "t", "8/8"), ("D", "t", "7/8"), ("A", "B", "1/2"), ("D", "C", "2/4")]
+    for a, b, t in E:
+        full = t.split("/")[0] == t.split("/")[1]
+        d.line([P[a], P[b]], fill="#FACC15" if full else "#94A3B8", width=7 if full else 5)
+        mx, my = (P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2
+        off = (0, -22) if a in "sAC" and b in "ACt" else (-34, 22) if (a, b) == ("B", "D") else (0, 22) if a in "sBD" and b in "BDt" else (26, 0)
+        d.text((mx + off[0], my + off[1]), t, font=font("Inter:bold", 20), fill="#1E293B", anchor="mm")
+    for k, (x, y) in P.items():
+        col = "#22C55E" if k in "sAB" else "#E2E8F0"
+        d.ellipse([x - 26, y - 26, x + 26, y + 26], fill=col, outline="#1E293B", width=4)
+        d.text((x, y), k, font=font("Inter:extrabold", 24), fill="#0F172A", anchor="mm")
+    for y in range(60, 420, 24):
+        d.line([(255, y), (255, y + 12)], fill="#EF4444", width=6)
+    d.rounded_rectangle([95, 400, 395, 448], radius=16, fill="#EF4444")
+    d.text((245, 424), "MAX FLOW = MIN CUT", font=font("Inter:extrabold", 24), fill="#FFFFFF", anchor="mm")
+    return img
+
+
 def code_card(w=490, h=470):
     """A dark editor card with the bubble-sort swap, and a terminal line underneath."""
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -320,7 +344,7 @@ def make(n, author, out, tag="DAA  \u00b7  BACKTRACKING", title=("N-QUEENS", "PR
         px.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOTTOM)))
 
     # board (or state space tree) on the right, tilted slightly, with a soft glow behind it
-    b = {"tree": tree_card, "cycle": cycle_card, "bb": bb_card, "matrix": matrix_card, "growth": growth_card, "venn": venn_card, "reduce": reduce_card, "clique": clique_card, "code": code_card, "units": units_card}.get(visual, lambda: board(n, 470))()
+    b = {"tree": tree_card, "cycle": cycle_card, "bb": bb_card, "matrix": matrix_card, "growth": growth_card, "venn": venn_card, "reduce": reduce_card, "clique": clique_card, "code": code_card, "units": units_card, "flow": flow_card}.get(visual, lambda: board(n, 470))()
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle([730, 105, 730 + b.width + 50, 105 + b.height + 50],
                                            radius=30, fill=(59, 130, 246, 150))
@@ -375,7 +399,7 @@ def main():
     ap.add_argument("--title", default="N-QUEENS|PROBLEM", help="one or two title lines, split with |")
     ap.add_argument("--subtitle", default="Solved step by step")
     ap.add_argument("--credit", default="PREPARED BY", help="label above the author name")
-    ap.add_argument("--visual", default="board", choices=["board", "board+graph", "tree", "cycle", "bb", "matrix", "growth", "venn", "reduce", "clique", "code", "units"])
+    ap.add_argument("--visual", default="board", choices=["board", "board+graph", "tree", "cycle", "bb", "matrix", "growth", "venn", "reduce", "clique", "code", "units", "flow"])
     args = ap.parse_args()
     out = make(args.n, args.author, args.out, args.tag, args.title.split("|"), args.subtitle, args.credit,
                args.tag_color, args.visual)
