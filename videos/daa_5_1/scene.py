@@ -516,6 +516,7 @@ class Video(Lesson):
         xs = [net.pts[k][0] for k in net.pts]
         inner = max(net.pts[k][0] for k in S) + (min(net.pts[k][0] for k in net.pts if k not in S) - max(net.pts[k][0] for k in S)) / 2
         top, bottom = net.pts["A"][1] + 1.1, net.pts["B"][1] - 1.1
+        inner += 0.45                                             # clear of the A-C edge label
         ln = DashedLine([inner, top, 0], [inner, bottom, 0], color=GOLD, stroke_width=5, dash_length=0.18)
         return ln
 
