@@ -17,7 +17,7 @@ BEATS = [
     ("hook_city", "curious", "A city gets its water from a reservoir, through a web of pipes and pumping stations. Every pipe has a limit: the litres it can carry per hour. | The city engineer must answer two questions. How much water can reach the city per hour, at most? And which pipes are the bottleneck?"),
     ("hook_idea", "excited", "You might try this: send water along one path, then another, until nothing more fits. That is almost right. And almost right is exactly where students lose marks. | Today you'll see the one trick that makes it right, and a theorem that proves the answer is the best possible."),
     ("hook_promise", "explain", "Today: flow networks and their two rules, the Ford Fulkerson method with residual graphs, a complete trace to the maximum flow, | and the max flow min cut theorem, with a proof you can write in the exam."),
-    ("hook_mascot", "warm", "Welcome to the DAA series. | I'm Abhijeet Karve, and I'll guide you through every algorithm, step by step."),
+    ("hook_mascot", "warm", "Welcome to the DAA series. | I am Abhijeet Karve. I'll guide you through every algorithm, step by step."),
     ("syllabus", "explain", "This is Unit Five, video one. | Today: flow networks and capacity constraints, the Ford Fulkerson method, residual graphs and augmenting paths, cuts, and the max flow min cut theorem. Running time and Edmonds Karp at the end."),
     ("exam", "explain", "Finding a maximum flow by hand and stating the max flow min cut theorem are both regular exam questions, | so stay till the end for the exam tips."),
     # ---- flow networks
