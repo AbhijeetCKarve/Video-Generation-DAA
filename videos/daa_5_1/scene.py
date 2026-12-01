@@ -39,7 +39,7 @@ def arrow(a, b, r, color=MUTED, width=4):
     return ar
 
 
-def curved(a, b, r, color=MUTED, width=3.5, angle=-0.7):
+def curved(a, b, r, color=MUTED, width=3.5, angle=-0.55):
     """u -> v as an arc bulging to the right of travel, so u->v and v->u sit on opposite sides."""
     d = unit(b - a)
     ar = CurvedArrow(a + d * r, b - d * r, angle=angle, color=color, stroke_width=width, tip_length=0.18)
@@ -264,12 +264,12 @@ class Video(Lesson):
                           "Cuts & the max-flow min-cut theorem", "Running time & Edmonds–Karp"], "UNIT V  ·  NETWORK FLOW")
 
     def b_exam(self, b):
-        self.exam_star(b, star="★  Regular exam question")
+        self.exam_star(b)
 
     # ------------------------------------------------------------ flow networks
     def b_f_def(self, b):
         self.screen("FLOW NETWORK", BLUE)
-        net = Net(CAPS, POS, STAGE + UP * 0.3, 0.72, show_flow=False)
+        net = Net(CAPS, POS, STAGE + UP * 0.2, 0.62, show_flow=False)
         self.net = net
         self.stage.add(net)
         self.go(LaggedStart(*[GrowFromCenter(n) for n in net.nodes.values()], lag_ratio=0.08), run_time=0.7)
@@ -300,7 +300,7 @@ class Video(Lesson):
         self.rule_cards = VGroup(c1, c2)
 
     def b_f_value(self, b):
-        v = chip("value |f|  =  total out of s  =  total into t", PANEL, 22).move_to(STAGE + UP * 1.85)
+        v = chip("value |f|  =  total out of s  =  total into t", PANEL, 22).move_to(STAGE + UP * 1.95 + LEFT * 1.4)
         self.show(v, run_time=0.4)
         self.at(b, 1)
         net = self.net
@@ -324,9 +324,9 @@ class Video(Lesson):
         note = chip("D:  in 4  =  out 4", GOLD, 22, DARK).next_to(net.nodes["D"], DOWN, buff=0.3)
         self.show(ring, note, anim=GrowFromCenter, run_time=0.4)
         self.sfx("pop")
-        self.go(ring.animate.move_to(net.pts["C"]), Transform(note, chip("C:  in 4  =  out 4", GOLD, 22, DARK).next_to(net.nodes["C"], UP, buff=0.3)), run_time=0.7)
+        self.go(ring.animate.move_to(net.pts["C"]), Transform(note, chip("C:  in 4  =  out 4", GOLD, 22, DARK).next_to(net.nodes["C"], RIGHT, buff=0.35).shift(UP * 0.3)), run_time=0.7)
         self.sfx("pop")
-        ok = chip("legal flow, value 8  ✓", SAFE, 24, DARK).move_to(STAGE + UP * 1.85 + RIGHT * 4.3)
+        ok = chip("legal flow, value 8  ✓", SAFE, 24, DARK).move_to(STAGE + UP * 1.95 + RIGHT * 4.6)
         self.show(ok, anim=GrowFromCenter, run_time=0.4)
         self.at(b, 1)
         self.go(FadeOut(self.val_chip), FadeOut(self.prob_chip), run_time=0.3)
@@ -502,7 +502,7 @@ class Video(Lesson):
         self.stage.add(net)
         self.go(FadeIn(net), run_time=0.6)
         self.go(*net.highlight([e for e in CAPS if self.flow.get(e, 0) == CAPS[e]], GOLD, 6), run_time=0.5)
-        t = chips(["gold = saturated", "flow / capacity on every edge", "|f| = 7 + 8 = 15"], PANEL, 20).move_to(STAGE + UP * 2.0)
+        t = chips(["gold = saturated", "flow / capacity on every edge", "|f| = 7 + 8 = 15"], PANEL, 20).move_to(STAGE + DOWN * 2.6)
         self.show(t, run_time=0.4)
         self.at(b, 1)
         ring = Circle(0.5, color=GOLD, stroke_width=5).move_to(net.pts["D"])
@@ -521,7 +521,7 @@ class Video(Lesson):
 
     def b_c_def(self, b):
         self.screen("CUTS", BLUE)
-        net = Net(CAPS, POS, STAGE + UP * 0.3, 0.72, show_flow=False)
+        net = Net(CAPS, POS, STAGE + UP * 0.15, 0.64, show_flow=False)
         self.cnet = net
         self.stage.add(net)
         self.go(FadeIn(net), run_time=0.5)
@@ -560,6 +560,7 @@ class Video(Lesson):
         self.go(*net.highlight([e for e in CAPS if self.flow.get(e, 0) == CAPS[e]], GOLD, 6), run_time=0.4)
         d = chip("S = everything reachable from s in the final residual graph = {s, A, B}", PANEL, 22).move_to(STAGE + UP * 1.95)
         self.show(d, run_time=0.4)
+        self.c_find_chip = d
         ln = self.cut_line(net, {"s", "A", "B"})
         sl = label("S", 30, GOLD, "BOLD").move_to(net.pts["s"] + UP * 1.3)
         tl = label("T", 30, ACCENT, "BOLD").move_to(net.pts["t"] + UP * 1.3)
@@ -569,12 +570,13 @@ class Video(Lesson):
         self.at(b, 1)
         self.go(*net.highlight([("A", "C"), ("B", "D")], KILL, 8), run_time=0.5)
         self.sfx("kill")
-        self.punch("cut capacity  =  6 + 9  =  15  =  our flow", GOLD, 28, -2.5)
+        self.c_find_punch = self.punch("cut capacity  =  6 + 9  =  15  =  our flow", GOLD, 28, -2.5)
 
     def b_c_why(self, b):
         c1 = titled_card("every S → T edge is saturated", KILL, ["else its forward residual edge", "would make its endpoint reachable"], 6.3, 1.5)
         c1.move_to(STAGE + DOWN * 2.6 + LEFT * 3.3)
-        self.go(FadeOut(self._status) if getattr(self, "_status", None) in self.stage else Wait(0), run_time=0.1)
+        self.go(FadeOut(self.c_find_chip), FadeOut(self.c_find_punch), run_time=0.3)
+        self.stage.remove(self.c_find_chip, self.c_find_punch)
         self.show(c1, run_time=0.5)
         self.sfx("pop")
         c2 = titled_card("every T → S edge carries zero", BACK, ["else its backward residual edge", "would do the same"], 6.3, 1.5)
@@ -596,6 +598,7 @@ class Video(Lesson):
         eq = label("three equivalent statements", 22, MUTED, "BOLD").move_to(STAGE + DOWN * 1.45)
         rows = chips(["f is a maximum flow", "no augmenting path in G_f", "|f| = c(S, T) for some cut"], ACCENT, 22, 0.3).move_to(STAGE + DOWN * 2.2)
         self.show(eq, run_time=0.3)
+        self.stage.add(rows)
         self.go(LaggedStart(*[GrowFromCenter(c) for c in rows], lag_ratio=0.4), run_time=1.2)
         self.sfx("pop")
 
@@ -736,6 +739,6 @@ class Video(Lesson):
         self.tip(b, 3, "Running time: FF O(E·f*), Edmonds–Karp O(V·E²)", "BFS shortest augmenting paths;  the 1000 / 1000 / 1 example")
 
     def b_recap(self, b):
-        self.recap(b, ["A flow obeys capacity and conservation; we want the largest value",
-                       "Ford–Fulkerson augments along residual paths, backward edges included",
-                       "Max-flow min-cut certifies the answer, and the cut names the bottleneck"])
+        self.recap(b, ["A flow obeys capacity and conservation; find the largest value",
+                       "Ford–Fulkerson: augment along residual paths, backward edges too",
+                       "Max-flow = min-cut certifies the answer; the cut is the bottleneck"])
